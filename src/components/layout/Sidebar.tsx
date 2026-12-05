@@ -27,7 +27,6 @@ import {
   EyeOff,
   Calendar,
   Users,
-  GraduationCap,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getDashboardBootstrapCache, isDashboardBootstrapCacheFresh } from '@/lib/dashboard-bootstrap-cache'
@@ -433,14 +432,6 @@ export function Sidebar({ className }: SidebarProps) {
                 collapsed={!isSidebarOpen}
                 href="/calendar"
                 active={pathname === '/calendar'}
-              />
-              <NavItem
-                id="jarvis-mentor"
-                icon={GraduationCap}
-                label="JARVIS mentor"
-                collapsed={!isSidebarOpen}
-                href="/jarvis"
-                active={pathname === '/jarvis'}
               />
               <NavItem
                 id="onboarding-videos"

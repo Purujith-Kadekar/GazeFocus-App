@@ -110,7 +110,6 @@ export function MainLayout({ children }: MainLayoutProps) {
       '/folders',
       '/search',
       '/calendar',
-      '/jarvis',
       '/settings',
     ]
 

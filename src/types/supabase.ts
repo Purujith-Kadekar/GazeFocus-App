@@ -614,56 +614,6 @@ export type Database = {
           },
         ]
       }
-      JarvisCalendarAccount: {
-        Row: {
-          id: string
-          userId: string
-          purpose: 'school' | 'personal'
-          provider: string
-          email: string | null
-          accessToken: string | null
-          refreshToken: string | null
-          tokenExpiresAt: string | null
-          scope: string | null
-          createdAt: string
-          updatedAt: string
-        }
-        Insert: {
-          id: string
-          userId: string
-          purpose: 'school' | 'personal'
-          provider?: string
-          email?: string | null
-          accessToken?: string | null
-          refreshToken?: string | null
-          tokenExpiresAt?: string | null
-          scope?: string | null
-          createdAt?: string
-          updatedAt?: string
-        }
-        Update: {
-          id?: string
-          userId?: string
-          purpose?: 'school' | 'personal'
-          provider?: string
-          email?: string | null
-          accessToken?: string | null
-          refreshToken?: string | null
-          tokenExpiresAt?: string | null
-          scope?: string | null
-          createdAt?: string
-          updatedAt?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "JarvisCalendarAccount_userId_fkey"
-            columns: ["userId"]
-            isOneToOne: false
-            referencedRelation: "User"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       User: {
         Row: {
           apiTokensResetAt: string

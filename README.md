@@ -4,6 +4,10 @@
 
 No extensions. No installs. Just open it, paste a YouTube link, and let it watch you back.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![CI](https://github.com/Purujith-Kadekar/GazeFocus-App/actions/workflows/ci.yml/badge.svg)](https://github.com/Purujith-Kadekar/GazeFocus-App/actions/workflows/ci.yml)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 **[Live App](https://gaze-focus.vercel.app)** · Built with Next.js, MediaPipe, PostgreSQL
 
 ---
@@ -41,7 +45,7 @@ Take notes while a video is playing. Each note is attached to the exact timestam
 
 Organise your learning into folders. Import entire YouTube playlists by pasting a URL — the app pulls all videos via the YouTube Data API and keeps them in sync.
 
-**Auto-sync**: a background cron job runs every 30 minutes and checks your playlists for new uploads. Manual sync is available via the Refresh button on any playlist page.
+**Auto-sync**: a scheduled GitHub Actions job (daily) triggers a sync of your channels and playlists. Manual sync is available via the Refresh button on any playlist page.
 
 Drag-and-drop reordering for folders and videos (powered by dnd-kit).
 
@@ -68,18 +72,20 @@ Credentials signup now uses email OTP verification:
 
 ## Running it
 
+**Prerequisites:** Node.js 20+, a free [Supabase](https://supabase.com) project, and a webcam (desktop Chrome/Edge recommended).
+
 ```bash
 # clone and install
 git clone https://github.com/Purujith-Kadekar/GazeFocus-App
 cd GazeFocus-App
 npm install
 
-# set up environment
-# edit .env.local and fill in the values (see below)
+# set up environment: copy the template and fill in the REQUIRED values
+cp .env.example .env.local
 
-# apply the database schema (Supabase migrations)
-# paste the contents of supabase/migrations/*.sql in order into the
-# Supabase Dashboard SQL Editor, or use the Supabase CLI:
+# apply the database schema (Supabase migrations), in numeric order:
+# paste supabase/migrations/*.sql into the Supabase Dashboard SQL Editor,
+# or use the Supabase CLI:
 # supabase link --project-ref <your-ref> && supabase db push
 
 npm run dev
@@ -87,12 +93,24 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+Before opening a PR run `npm run lint`, `npm run typecheck` and `npm run build`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow.
+
 ### Environment variables
+
+The full list with comments is in [`.env.example`](.env.example).
 
 | Variable | Required | What it's for |
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | ✅ | Supabase project URL |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Supabase service-role key (used server-side by the API routes) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Supabase anon (public) key |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `..._AUTH_DOMAIN`, `..._PROJECT_ID`, `..._STORAGE_BUCKET`, `..._MESSAGING_SENDER_ID`, `..._APP_ID`, `..._MEASUREMENT_ID` | optional | Firebase web config (browser-extension login bridge) |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | optional | Firebase Admin service-account JSON (server-side) |
+| `DB_TIMEOUT_MS` | optional | Database request timeout |
+| `AUTH_SESSION_MAX_AGE_SECONDS` / `AUTH_SESSION_UPDATE_AGE_SECONDS` | optional | Session lifetime / refresh interval |
+| `USER_BLOCK_CACHE_TTL_MS` | optional | Cache TTL for blocked-user checks |
+| `JARVIS_BOARD_URL`, `JARVIS_APP_URL`, `JARVIS_SYNC_TOKEN`, `JARVIS_LOCAL_TOKEN` | optional | Local "Jarvis" hardware companion; leave empty if you don't run one |
 | `NEXTAUTH_SECRET` | ✅ | Session signing key — `openssl rand -base64 32` |
 | `NEXTAUTH_URL` | ✅ | Public base URL of the deployment (OAuth callbacks) |
 | `ADMIN_USERNAME` | ✅ | Admin portal username |
@@ -139,7 +157,7 @@ Open `http://localhost:3000`.
 | Styling | Tailwind CSS + shadcn/ui |
 | Eye tracking | MediaPipe Tasks Vision (Face Landmarker) via WebAssembly |
 | Database | Supabase Postgres |
-| Auth | NextAuth.js (Google OAuth + credentials) + Firebase bridge for the browser extension |
+| Auth | NextAuth.js (Google OAuth + credentials); optional Firebase bridge for an external browser extension (not in this repo) |
 | State | Zustand |
 | Data fetching | TanStack Query |
 | Drag and drop | dnd-kit |
@@ -187,13 +205,21 @@ The engine exposes a live focus state (`focused` / `distracted`) and a running d
 - YouTube API key is optional but without it, playlist import won't work — you'd need to add videos individually
 - Eye tracking accuracy varies with lighting. A well-lit face pointing at the screen works best
 - Mobile browsers don't support the MediaPipe WebAssembly build reliably — this is a desktop-first app
-- The auto-sync cron only runs while the server is active (not serverless-friendly out of the box)
+- Auto-sync is triggered by a GitHub Actions schedule that calls `/api/cron/sync-channels` using `CRON_SECRET` and `VERCEL_APP_URL` repository secrets
+
+---
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our
+[Code of Conduct](CODE_OF_CONDUCT.md). Look for issues labelled
+[`good first issue`](https://github.com/Purujith-Kadekar/GazeFocus-App/labels/good%20first%20issue).
 
 ---
 
 ## License
 
-MIT — do whatever you want with it.
+MIT, see [LICENSE](LICENSE).
 
 ---
 

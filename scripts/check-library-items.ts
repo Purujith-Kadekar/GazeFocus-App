@@ -7,8 +7,15 @@ const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 const supabase = createClient(supabaseUrl!, supabaseKey!)
 
+// Usage: TARGET_EMAIL=you@example.com npx tsx scripts/<this-file>.ts
+const TARGET_EMAIL = process.env.TARGET_EMAIL
+if (!TARGET_EMAIL) {
+  console.error('Set TARGET_EMAIL to the user email you want to inspect.')
+  process.exit(1)
+}
+
 async function diagnose() {
-  const { data: user } = await supabase.from('User').select('id, email').eq('email', 'puru0kadek@gmail.com').maybeSingle()
+  const { data: user } = await supabase.from('User').select('id, email').eq('email', TARGET_EMAIL).maybeSingle()
   if (!user) return
 
   const { data: items } = await supabase.from('LibraryItem').select('*').eq('userId', user.id)
